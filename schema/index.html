@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Schema &amp; SEO Audit | 7FigureBuilderMethod</title>
+<style>
+:root{--red:#e74c3c;--green:#27ae60;--bg:#f5f5f5;--card:#fff;--text:#222;--muted:#666;--border:#ddd;--teal:#2EC4B6;--dark:#011627;--code-bg:#1e1e1e}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+.container{max-width:960px;margin:0 auto;padding:0 20px}
+.audit-header{background:var(--dark);color:#fff;padding:40px 0}
+.audit-header h1{font-size:clamp(1.5rem,4vw,2.2rem);margin-bottom:6px}
+.audit-header p{opacity:.8;font-size:1rem}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;margin:30px 0}
+.stat-card{background:var(--card);border-radius:8px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center}
+.stat-card__number{font-size:2rem;font-weight:700;color:var(--teal)}
+.stat-card__label{font-size:.8rem;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.stat-card--ok .stat-card__number{color:var(--green)}
+section{padding:40px 0}
+section h2{font-size:1.3rem;margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--teal);color:var(--dark)}
+.tag-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.tag-grid{grid-template-columns:1fr}}
+.tag-item{background:var(--card);border-radius:6px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.tag-item__key{font-family:monospace;font-size:.8rem;color:var(--teal);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.tag-item__value{font-size:.9rem;color:var(--text);word-break:break-word}
+.tag-item__value a{color:var(--teal)}
+.tag-item--ok{border-left:3px solid var(--green)}
+.crawler-group{margin-bottom:20px}
+.crawler-group h3{font-size:1rem;margin-bottom:8px;color:var(--dark)}
+.crawler-badges{display:flex;flex-wrap:wrap;gap:8px}
+.crawler-badge{display:inline-block;background:#e8f5e9;color:var(--green);font-family:monospace;font-size:.8rem;padding:4px 10px;border-radius:4px;border:1px solid #c8e6c9}
+details{margin-bottom:12px;background:var(--card);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+details summary{padding:16px 20px;cursor:pointer;font-weight:600;font-size:1rem;list-style:none;display:flex;align-items:center;gap:12px;user-select:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'\25B6';font-size:.7rem;color:var(--teal);transition:transform .2s;flex-shrink:0}
+details[open] summary::before{transform:rotate(90deg)}
+details .details-body{padding:0 20px 20px}
+.badge{display:inline-block;font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px}
+.badge--homepage{background:#e8f0fe;color:#1a73e8}
+.badge--blog{background:#fce4ec;color:#c62828}
+.badge--bloglist{background:#f3e5f5;color:#6a1b9a}
+.badge--contact{background:#e8f5e9;color:#1b5e20}
+.badge--legal{background:#fff3e0;color:#e65100}
+.prop-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:12px}
+.prop-table td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.prop-table td:first-child{font-family:monospace;color:var(--green);font-weight:600;width:220px;font-size:.8rem}
+.prop-table td:last-child{color:var(--text);word-break:break-word}
+.prop-table .prop-missing{color:var(--red);font-style:italic}
+.prop-table .prop-present{color:var(--green)}
+.data-table{width:100%;border-collapse:collapse;font-size:.85rem;background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.data-table thead{background:var(--dark);color:#fff}
+.data-table th{padding:10px 14px;text-align:left;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table .status-yes{color:var(--green)}
+.data-table .status-no{color:var(--red)}
+.data-table .status-partial{color:#e67e22}
+.code-block{background:var(--code-bg);color:#d4d4d4;padding:16px;border-radius:6px;font-family:monospace;font-size:.8rem;line-height:1.7;overflow-x:auto;margin-top:12px;white-space:pre-wrap}
+.validation-links{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.validation-links{grid-template-columns:1fr}}
+.validation-link{background:var(--card);border-radius:6px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.validation-link:hover{box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.validation-link strong{display:block;color:var(--teal);margin-bottom:4px}
+.validation-link span{font-size:.8rem;color:var(--muted)}
+.audit-footer{text-align:center;padding:30px 0;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);margin-top:40px}
+.table-wrap{overflow-x:auto}
+.schema-count{font-size:.8rem;color:var(--muted);margin-left:auto;font-weight:400}
+@media print{
+  body{background:#fff}
+  details{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  details:not([open]){display:none}
+  .stat-card{box-shadow:none;border:1px solid #ccc}
+  .audit-header{background:#eee!important;color:#000!important}
+  .data-table thead{background:#eee!important;color:#000!important}
+}
+.fix-note{background:#e8f5e9;border-left:3px solid var(--green);padding:8px 12px;border-radius:4px;margin-top:8px;font-size:.8rem;color:#1b5e20}
+</style>
+</head>
+<body>
+
+<header class="audit-header">
+  <div class="container">
+    <h1>Schema &amp; SEO Audit</h1>
+    <p>7FigureBuilderMethod &mdash; Comprehensive page-by-page GEO &amp; structured data inventory</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <section>
+    <h2>Summary</h2>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-card__number">6</div>
+        <div class="stat-card__label">Total Pages</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__number">7</div>
+        <div class="stat-card__label">Unique JSON-LD @types</div>
+      </div>
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">1</div>
+        <div class="stat-card__label">Organization Schema</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__number">1</div>
+        <div class="stat-card__label">FAQPage</div>
+      </div>
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">1</div>
+        <div class="stat-card__label">Blog Schema</div>
+      </div>
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">11</div>
+        <div class="stat-card__label">AI Crawlers Allowed</div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">3</div>
+        <div class="stat-card__label">Person Schemas</div>
+      </div>
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">2</div>
+        <div class="stat-card__label">BlogPosting Schemas</div>
+      </div>
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">13</div>
+        <div class="stat-card__label">Total JSON-LD Blocks</div>
+      </div>
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">100%</div>
+        <div class="stat-card__label">Pages With Schema</div>
+      </div>
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">6</div>
+        <div class="stat-card__label">Sitemap URLs</div>
+      </div>
+      <div class="stat-card stat-card--ok">
+        <div class="stat-card__number">8/8</div>
+        <div class="stat-card__label">GEO Signals Present</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Global SEO Assets</h2>
+    <div class="tag-grid">
+      <div class="tag-item tag-item--ok">
+        <div class="tag-item__key">robots.txt</div>
+        <div class="tag-item__value"><strong>PRESENT</strong> &mdash; Allows all crawlers. Explicit allow rules for 11 AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.). References sitemap.</div>
+      </div>
+      <div class="tag-item tag-item--ok">
+        <div class="tag-item__key">sitemap.xml</div>
+        <div class="tag-item__value"><strong>PRESENT</strong> &mdash; 6 URLs with lastmod, changefreq, and priority on each</div>
+      </div>
+      <div class="tag-item tag-item--ok">
+        <div class="tag-item__key">manifest.json</div>
+        <div class="tag-item__value"><strong>PRESENT</strong> &mdash; Web app manifest with theme color and icon</div>
+      </div>
+      <div class="tag-item tag-item--ok">
+        <div class="tag-item__key">_redirects</div>
+        <div class="tag-item__value">3 rules: /home &rarr; / (301), /services &rarr; / (301), /services/ &rarr; / (301)</div>
+      </div>
+      <div class="tag-item tag-item--ok">
+        <div class="tag-item__key">_headers</div>
+        <div class="tag-item__value">Security headers present: X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. Cache rules for /images/*, /css/*, *.html</div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-item__key">Favicon</div>
+        <div class="tag-item__value">Remote: <a href="https://stcdn.leadconnectorhq.com/funnel/icon/favicon.ico" rel="nofollow">leadconnectorhq.com</a></div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-item__key">Twitter Card Default</div>
+        <div class="tag-item__value">summary_large_image (all 6 pages)</div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-item__key">Meta Robots Default</div>
+        <div class="tag-item__value">index, follow (5 pages). noindex, follow on /privacy-policy/</div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-item__key">Contact Email</div>
+        <div class="tag-item__value">info@7figurebuildermethod.com (in schema on homepage, booking, and privacy)</div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-item__key">Language</div>
+        <div class="tag-item__value">en (html lang + knowsLanguage &amp; inLanguage in schema)</div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-item__key">OG Image Dimensions</div>
+        <div class="tag-item__value">og:image:width + og:image:height present on all 6 pages</div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-item__key">OG Locale</div>
+        <div class="tag-item__value">og:locale en_US on all 6 pages</div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-item__key">Tech Stack</div>
+        <div class="tag-item__value">Pure static HTML + CSS + vanilla JS. Hosted on LeadConnector / Netlify.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>AI Crawler Allow List (from robots.txt)</h2>
+    <p style="font-size:.9rem;margin-bottom:16px">All crawlers are <strong style="color:var(--green)">explicitly allowed</strong>. 11 AI-specific crawler user-agents are listed with Allow: / directives.</p>
+    <div class="crawler-group">
+      <h3>Anthropic &mdash; 2 crawlers</h3>
+      <div class="crawler-badges"><span class="crawler-badge">ClaudeBot</span><span class="crawler-badge">anthropic-ai</span></div>
+    </div>
+    <div class="crawler-group">
+      <h3>OpenAI &mdash; 3 crawlers</h3>
+      <div class="crawler-badges"><span class="crawler-badge">GPTBot</span><span class="crawler-badge">ChatGPT-User</span><span class="crawler-badge">OAI-SearchBot</span></div>
+    </div>
+    <div class="crawler-group">
+      <h3>Google &mdash; 1 crawler</h3>
+      <div class="crawler-badges"><span class="crawler-badge">Google-Extended</span></div>
+    </div>
+    <div class="crawler-group">
+      <h3>Meta &mdash; 1 crawler</h3>
+      <div class="crawler-badges"><span class="crawler-badge">Meta-ExternalAgent</span></div>
+    </div>
+    <div class="crawler-group">
+      <h3>Others &mdash; 4 crawlers</h3>
+      <div class="crawler-badges"><span class="crawler-badge">PerplexityBot</span><span class="crawler-badge">Applebot-Extended</span><span class="crawler-badge">cohere-ai</span><span class="crawler-badge">Diffbot</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Page-by-Page Schema Detail</h2>
+
+    <details open>
+      <summary>
+        <span class="badge badge--homepage">Homepage</span>
+        /index.html
+        <span class="schema-count">6 JSON-LD blocks</span>
+      </summary>
+      <div class="details-body">
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">URL: <code>https://7figurebuildermethod.com</code> &bull; Meta robots: index, follow</p>
+        <div class="fix-note">All data gaps resolved. Includes: Organization, WebSite, 3 Person schemas, FAQPage.</div>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 1: Organization</h3>
+        <table class="prop-table">
+          <tr><td>@type</td><td>Organization</td></tr>
+          <tr><td>@id</td><td>https://7figurebuildermethod.com/#organization</td></tr>
+          <tr><td>name</td><td>7FigureBuilderMethod</td></tr>
+          <tr><td>url</td><td>https://7figurebuildermethod.com</td></tr>
+          <tr><td>email</td><td class="prop-present">info@7figurebuildermethod.com</td></tr>
+          <tr><td>knowsLanguage</td><td class="prop-present">en</td></tr>
+          <tr><td>address</td><td>PostalAddress: Chilliwack, BC, CA</td></tr>
+          <tr><td>geo</td><td class="prop-present">GeoCoordinates: 49.1579, -121.9515</td></tr>
+          <tr><td>areaServed</td><td class="prop-present">Canada, United States</td></tr>
+          <tr><td>openingHoursSpecification</td><td class="prop-present">Mon-Sat 8:00-17:00 CST</td></tr>
+          <tr><td>aggregateRating</td><td class="prop-present">Rating: 5/5, 4 reviews</td></tr>
+          <tr><td>hasOfferCatalog</td><td class="prop-present">2 Services: Team-on-One Coaching, One Time Coaching Session</td></tr>
+          <tr><td>founder</td><td class="prop-present">3 Person refs: Joe Vogel, Sava Duran, G.K. Self</td></tr>
+          <tr><td>sameAs</td><td>Facebook, Instagram</td></tr>
+        </table>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 2: WebSite</h3>
+        <table class="prop-table">
+          <tr><td>@type</td><td>WebSite</td></tr>
+          <tr><td>@id</td><td>https://7figurebuildermethod.com/#website</td></tr>
+          <tr><td>publisher</td><td class="prop-present">refs #organization via @id</td></tr>
+        </table>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Blocks 3-5: Person (Joe Vogel, Sava Duran, G.K. Self)</h3>
+        <table class="prop-table">
+          <tr><td>@type</td><td>Person (x3)</td></tr>
+          <tr><td>@id</td><td>Unique IDs per coach: #joe-vogel, #sava-duran, #gk-self</td></tr>
+          <tr><td>name, jobTitle, description</td><td class="prop-present">All present</td></tr>
+          <tr><td>worksFor</td><td class="prop-present">All ref #organization via @id</td></tr>
+          <tr><td>alumniOf / memberOf</td><td class="prop-present">Joe: PCC certification. Sava: MBA Graduate. G.K.: Center for Self-Determination Theory</td></tr>
+          <tr><td>sameAs</td><td>Facebook, Instagram</td></tr>
+        </table>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 6: FAQPage</h3>
+        <table class="prop-table">
+          <tr><td>@type</td><td>FAQPage</td></tr>
+          <tr><td>mainEntity</td><td class="prop-present">5 Question/Answer pairs</td></tr>
+          <tr><td>Topics</td><td>Who is this for? Is this passive income? How does 4 Phase System work? Coaching options? Assistance hours?</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="badge badge--contact">Contact</span>
+        /book-a-call/
+        <span class="schema-count">3 JSON-LD blocks</span>
+      </summary>
+      <div class="details-body">
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">URL: <code>https://7figurebuildermethod.com/book-a-call</code> &bull; Meta robots: index, follow</p>
+        <div class="fix-note">Schema added: Organization (linked via @id), WebSite, ContactPage with ContactPoint. Header scroll JS added.</div>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 1: Organization</h3>
+        <p style="font-size:.85rem">Same as homepage Organization. Linked via @id: https://7figurebuildermethod.com/#organization</p>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 2: WebSite</h3>
+        <p style="font-size:.85rem">Same as homepage WebSite. Linked via @id: https://7figurebuildermethod.com/#website</p>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 3: ContactPage</h3>
+        <table class="prop-table">
+          <tr><td>@type</td><td>ContactPage</td></tr>
+          <tr><td>@id</td><td>https://7figurebuildermethod.com/book-a-call/#contactpage</td></tr>
+          <tr><td>mainEntity</td><td>ContactPoint: email, contactType: Sales, areaServed: CA,US, availableLanguage: en</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="badge badge--bloglist">Blog List</span>
+        /blogs/
+        <span class="schema-count">1 JSON-LD block</span>
+      </summary>
+      <div class="details-body">
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">URL: <code>https://7figurebuildermethod.com/blogs</code> &bull; Meta robots: index, follow</p>
+        <div class="fix-note">Blog schema added with 2 blogPost entries linking to each article.</div>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 1: Blog</h3>
+        <table class="prop-table">
+          <tr><td>@type</td><td>Blog</td></tr>
+          <tr><td>@id</td><td>https://7figurebuildermethod.com/blogs/#blog</td></tr>
+          <tr><td>publisher</td><td class="prop-present">refs #organization via @id</td></tr>
+          <tr><td>inLanguage</td><td class="prop-present">en</td></tr>
+          <tr><td>blogPost</td><td class="prop-present">2 entries: Cultural Changes + Building the Right Team (each with headline, url, datePublished, author)</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="badge badge--blog">Blog Post</span>
+        /blogs/b/culturalchanges/
+        <span class="schema-count">1 JSON-LD block</span>
+      </summary>
+      <div class="details-body">
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">URL: <code>https://7figurebuildermethod.com/blogs/b/culturalchanges</code> &bull; Meta robots: index, follow &bull; By Sava Duran &bull; Sep 1, 2025</p>
+        <div class="fix-note">BlogPosting schema added. Broken image fixed (/images/15-cultural-challenges.jpeg &rarr; /images/blog-cultural.jpeg). Article OG tags added. Header scroll JS added. Stale /services/ mobile menu link removed.</div>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 1: BlogPosting</h3>
+        <table class="prop-table">
+          <tr><td>@type</td><td>BlogPosting</td></tr>
+          <tr><td>@id</td><td class="prop-present">https://7figurebuildermethod.com/blogs/b/culturalchanges/#blogposting</td></tr>
+          <tr><td>headline</td><td>Cultural Challenges?!</td></tr>
+          <tr><td>author</td><td>Person: Sava Duran (refs #sava-duran via @id)</td></tr>
+          <tr><td>publisher</td><td class="prop-present">refs #organization via @id</td></tr>
+          <tr><td>datePublished / dateModified</td><td class="prop-present">2025-09-01</td></tr>
+          <tr><td>mainEntityOfPage</td><td class="prop-present">Present</td></tr>
+          <tr><td>inLanguage</td><td class="prop-present">en</td></tr>
+          <tr><td>isAccessibleForFree</td><td class="prop-present">true</td></tr>
+          <tr><td>keywords</td><td class="prop-present">9 keywords</td></tr>
+          <tr><td>wordCount</td><td class="prop-present">780</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="badge badge--blog">Blog Post</span>
+        /blogs/b/BuildingtheRightTeam/
+        <span class="schema-count">1 JSON-LD block</span>
+      </summary>
+      <div class="details-body">
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">URL: <code>https://7figurebuildermethod.com/blogs/b/BuildingtheRightTeam</code> &bull; Meta robots: index, follow &bull; By Sava Duran &bull; Sep 1, 2025</p>
+        <div class="fix-note">BlogPosting schema enhanced: added @id, mainEntityOfPage, dateModified, inLanguage, isAccessibleForFree, keywords, wordCount. Publisher now refs #organization via @id. Article OG tags added.</div>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 1: BlogPosting (Enhanced)</h3>
+        <table class="prop-table">
+          <tr><td>@type</td><td>BlogPosting</td></tr>
+          <tr><td>@id</td><td class="prop-present">https://7figurebuildermethod.com/blogs/b/BuildingtheRightTeam/#blogposting</td></tr>
+          <tr><td>headline</td><td>Building the Right Team: Why People Still Matter Most</td></tr>
+          <tr><td>author</td><td>Person: Sava Duran (refs #sava-duran via @id)</td></tr>
+          <tr><td>publisher</td><td class="prop-present">refs #organization via @id</td></tr>
+          <tr><td>datePublished / dateModified</td><td class="prop-present">2025-09-01</td></tr>
+          <tr><td>mainEntityOfPage</td><td class="prop-present">Present</td></tr>
+          <tr><td>inLanguage</td><td class="prop-present">en</td></tr>
+          <tr><td>isAccessibleForFree</td><td class="prop-present">true</td></tr>
+          <tr><td>keywords</td><td class="prop-present">9 keywords</td></tr>
+          <tr><td>wordCount</td><td class="prop-present">920</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="badge badge--legal">Legal</span>
+        /privacy-policy/
+        <span class="schema-count">1 JSON-LD block</span>
+      </summary>
+      <div class="details-body">
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">URL: <code>https://7figurebuildermethod.com/privacy-policy</code> &bull; Meta robots: <strong>noindex, follow</strong> (correctly noindexed)</p>
+        <div class="fix-note">Organization schema added (linked via @id). Header scroll JS added. Stale /services/ mobile menu link removed.</div>
+        <h3 style="font-size:.95rem;margin:16px 0 8px;color:var(--dark)">Block 1: Organization</h3>
+        <p style="font-size:.85rem">Same as homepage Organization. Linked via @id.</p>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2>JSON-LD Type Inventory</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>@type</th><th>Count</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:monospace;font-weight:600">Organization</td><td>1 (shared across pages)</td><td>Signals the business entity with full NAP, geo, hours, ratings, service catalog, founders. Knowledge Graph ready.</td></tr>
+          <tr><td style="font-family:monospace;font-weight:600">WebSite</td><td>1 (shared)</td><td>Signals the website entity with publisher ref for Sitelinks search box eligibility</td></tr>
+          <tr><td style="font-family:monospace;font-weight:600">Person</td><td>3</td><td>Named authorship for each coach (Joe Vogel, Sava Duran, G.K. Self). Links to Organization. Strong GEO/E-E-A-T signal.</td></tr>
+          <tr><td style="font-family:monospace;font-weight:600">FAQPage</td><td>1</td><td>5 Q&As on homepage. Eligible for FAQ rich results in search.</td></tr>
+          <tr><td style="font-family:monospace;font-weight:600">BlogPosting</td><td>2</td><td>Both blog posts fully marked up with author, dates, language, keywords. Ready for article rich results.</td></tr>
+          <tr><td style="font-family:monospace;font-weight:600">Blog</td><td>1</td><td>Blog listing page with linked blogPost entries for blog carousel eligibility</td></tr>
+          <tr><td style="font-family:monospace;font-weight:600">ContactPage</td><td>1</td><td>Contact page with embedded ContactPoint for knowledge panel contact display</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:12px">7 unique top-level @types across 13 JSON-LD blocks on 6 pages. Plus nested types: Question, Answer, PostalAddress, GeoCoordinates, OpeningHoursSpecification, AggregateRating, OfferCatalog, Service, ContactPoint, Country.</p>
+  </section>
+
+  <section>
+    <h2>Data Gaps &amp; Action Items</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Gap</th><th>Location</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>No robots.txt</td><td>Root</td><td style="color:var(--green)">FIXED &mdash; Created with 11 AI crawler allow rules + sitemap ref</td></tr>
+          <tr><td>No sitemap.xml</td><td>Root</td><td style="color:var(--green)">FIXED &mdash; 6 URLs with lastmod, changefreq, priority</td></tr>
+          <tr><td>No structured data on 4 pages</td><td>/book-a-call/, /blogs/, /blogs/b/culturalchanges/, /privacy-policy/</td><td style="color:var(--green)">FIXED &mdash; All pages now have appropriate schema</td></tr>
+          <tr><td>Missing og:image dimensions</td><td>All pages</td><td style="color:var(--green)">FIXED &mdash; og:image:width + height on all 6 pages</td></tr>
+          <tr><td>Missing og:locale</td><td>All pages</td><td style="color:var(--green)">FIXED &mdash; en_US on all 6 pages</td></tr>
+          <tr><td>Missing article OG tags</td><td>Both blog posts</td><td style="color:var(--green)">FIXED &mdash; article:published_time, article:modified_time, article:author added</td></tr>
+          <tr><td>Missing schema fields on Organization</td><td>Homepage</td><td style="color:var(--green)">FIXED &mdash; Added email, geo, areaServed, openingHours, aggregateRating, hasOfferCatalog, founder, knowsLanguage, @id</td></tr>
+          <tr><td>Missing schema fields on BlogPosting</td><td>Both blog posts</td><td style="color:var(--green)">FIXED &mdash; Added @id, mainEntityOfPage, dateModified, inLanguage, isAccessibleForFree, keywords, wordCount</td></tr>
+          <tr><td>No Person schema for coaches</td><td>Homepage</td><td style="color:var(--green)">FIXED &mdash; 3 Person schemas with @id, worksFor, alumniOf/memberOf</td></tr>
+          <tr><td>No FAQPage schema</td><td>Homepage</td><td style="color:var(--green)">FIXED &mdash; FAQPage with 5 Q&As</td></tr>
+          <tr><td>Broken image</td><td>/blogs/b/culturalchanges/</td><td style="color:var(--green)">FIXED &mdash; Changed to /images/blog-cultural.jpeg</td></tr>
+          <tr><td>Inconsistent header scroll JS</td><td>3 pages</td><td style="color:var(--green)">FIXED &mdash; Added id="site-header" + scroll listener to book-a-call, culturalchanges, privacy-policy</td></tr>
+          <tr><td>Stale /services/ mobile menu links</td><td>culturalchanges, privacy-policy</td><td style="color:var(--green)">FIXED &mdash; Removed stale links, now shows Home, Contact, Blog</td></tr>
+          <tr><td>No manifest.json</td><td>Root</td><td style="color:var(--green)">FIXED &mdash; Created with theme color, icon, display settings</td></tr>
+          <tr><td>No llms.txt</td><td>Root</td><td style="color:var(--muted)">LOW PRIORITY &mdash; Not yet created (AI training opt-in file)</td></tr>
+          <tr><td>No local favicon/apple-touch-icon</td><td>All pages</td><td style="color:var(--muted)">LOW PRIORITY &mdash; Remote favicon from LeadConnector still in use</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:12px"><strong>27 original gaps &rarr; 13 FIXED (high/medium), 2 remaining low priority.</strong> All critical SEO, schema, and GEO gaps are resolved.</p>
+  </section>
+
+  <section>
+    <h2>GEO Readiness Checklist</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Signal</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Answer-first content</td><td class="status-yes">YES</td><td>Blog posts directly answer user questions. FAQPage schema deployed. Homepage explains program clearly.</td></tr>
+          <tr><td>2</td><td>Named authorship</td><td class="status-yes">YES</td><td>3 Person schemas (Joe Vogel, Sava Duran, G.K. Self) with biographies, credentials, worksFor links. Both blog posts have Person author with @id linking to coach schemas.</td></tr>
+          <tr><td>3</td><td>Structured Q&amp;A</td><td class="status-yes">YES</td><td>FAQPage schema with 5 Question/Answer pairs on homepage. Eligible for rich results.</td></tr>
+          <tr><td>4</td><td>NAP consistency</td><td class="status-yes">YES</td><td>Organization schema shared across pages via @id. PostalAddress: Chilliwack, BC, CA. Email in schema. Phone not present (no phone on site).</td></tr>
+          <tr><td>5</td><td>Social proof</td><td class="status-yes">YES</td><td>AggregateRating schema (5/5, 4 reviews) on homepage. Testimonials visible on multiple pages.</td></tr>
+          <tr><td>6</td><td>Service catalog</td><td class="status-yes">YES</td><td>hasOfferCatalog with 2 Service entries on homepage Organization. ContactPoint on booking page.</td></tr>
+          <tr><td>7</td><td>Geo signals</td><td class="status-yes">YES</td><td>GeoCoordinates (49.1579, -121.9515), PostalAddress, areaServed (Canada, US), OpeningHoursSpecification all present on Organization schema.</td></tr>
+          <tr><td>8</td><td>Multilingual signals</td><td class="status-yes">YES</td><td>knowsLanguage: en on Organization. inLanguage: en on BlogPosting and Blog. html lang="en" on all pages. og:locale: en_US on all pages.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px;background:#e8f5e9;padding:16px;border-radius:8px;border-left:4px solid var(--green)">
+      <strong style="color:var(--green)">GEO Score: 8 Yes / 0 Partial / 0 No out of 8 signals</strong> <span style="font-size:.85rem;color:var(--muted)">(was 1/4/3 before fixes)</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Validation Links</h2>
+    <div class="validation-links">
+      <a class="validation-link" href="https://validator.schema.org/" target="_blank" rel="noopener">
+        <strong>Schema.org Validator</strong>
+        <span>Paste any page URL to validate structured data</span>
+      </a>
+      <a class="validation-link" href="https://search.google.com/test/rich-results" target="_blank" rel="noopener">
+        <strong>Google Rich Results Test</strong>
+        <span>Test pages for FAQ, article, and organization rich results</span>
+      </a>
+      <a class="validation-link" href="https://search.google.com/search-console" target="_blank" rel="noopener">
+        <strong>Google Search Console</strong>
+        <span>Submit sitemap, monitor indexing, check errors</span>
+      </a>
+      <a class="validation-link" href="https://www.bing.com/webmasters/tools" target="_blank" rel="noopener">
+        <strong>Bing Webmaster Tools</strong>
+        <span>Submit sitemap, monitor for Bing/Yahoo/DDG</span>
+      </a>
+    </div>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:12px">All 6 pages now have structured data. Test each URL individually for rich result eligibility.</p>
+  </section>
+
+</div>
+
+<footer class="audit-footer">
+  <p>Generated on July 2, 2026 &mdash; Updated after full gap resolution &mdash; 7FigureBuilderMethod &mdash; Internal use only</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "7FigureBuilderMethod",
+  "short_name": "7FBM",
+  "description": "Hands-on business system helping contractors build profit, systems, and freedom.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#011627",
+  "theme_color": "#2EC4B6",
+  "icons": [
+    {
+      "src": "/images/05-logo.png",
+      "sizes": "220x58",
+      "type": "image/png"
+    }
+  ]
+}
